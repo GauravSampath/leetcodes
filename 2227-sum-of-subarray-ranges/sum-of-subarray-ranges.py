@@ -1,12 +1,23 @@
-class Solution(object):
-    def subArrayRanges(self, nums):
-        total_sum = 0
+class Solution:
+    def subArrayRanges(self, nums: list[int]) -> int:
         n = len(nums)
-        for i in range(n):
-            current_min = nums[i]
-            current_max = nums[i]
-            for j in range(i, n):
-                current_min = min(current_min, nums[j])
-                current_max = max(current_max, nums[j])
-                total_sum += (current_max - current_min)
-        return total_sum
+        vals = sorted(set(nums))
+        total_subarrays = n * (n + 1) // 2
+        area = 0
+        for k in range(len(vals) - 1):
+            v = vals[k]
+            width = vals[k + 1] - v
+            non_straddling = 0
+            run_len = 0
+            prev_state = 0 if nums[0] <= v else 1
+            for x in nums:
+                state = 0 if x <= v else 1
+                if state == prev_state:
+                    run_len += 1
+                else:
+                    non_straddling += run_len * (run_len + 1) // 2
+                    run_len = 1
+                    prev_state = state
+            non_straddling += run_len * (run_len + 1) // 2
+            area += (total_subarrays - non_straddling) * width
+        return area
